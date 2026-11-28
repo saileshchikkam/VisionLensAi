@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { 
   NavigationTab, 
@@ -43,6 +43,7 @@ export default function App() {
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
 
+  const acquisitionId = useRef(0);
   // Active Analysis Data
   const [currentAnalysis, setCurrentAnalysis] = useState<ImageAnalysisData | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
@@ -51,7 +52,8 @@ export default function App() {
   const [historyRecords, setHistoryRecords] = useState<ImageAnalysisData[]>(() => {
     try {
       const saved = localStorage.getItem('visionlens_history');
-      return saved ? JSON.parse(saved) : [];
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed.filter(r => r && r.metrics && typeof r.dataUrl === 'string').map(r => ({...r, aiInsights: r.aiInsights?.isSimulated === false ? r.aiInsights : undefined})) : [];
     } catch {
       return [];
     }
@@ -74,7 +76,7 @@ export default function App() {
         name: `${preset.title.replace(/\s+/g, '_')}.svg`,
         size: 150000,
         type: 'image/svg+xml',
-      });
+      }, true);
     }
   }, []);
 
@@ -112,17 +114,18 @@ export default function App() {
   // Handle acquired image (from Webcam or Upload or Preset)
   const handleAcquireImage = async (
     dataUrl: string,
-    fileMeta?: { name: string; size: number; type: string }
+    fileMeta?: { name: string; size: number; type: string }, initial = false
   ) => {
+    const requestId = ++acquisitionId.current;
     setIsAnalyzing(true);
-    setActiveTab('analysis');
+    if (!initial) setActiveTab('analysis');
 
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.src = dataUrl;
-
     img.onload = async () => {
       try {
+        if (requestId !== acquisitionId.current) return;
+        if (img.naturalWidth * img.naturalHeight > 16000000) throw new Error('Image exceeds 16 megapixels');
         const { metrics, histogram, dominantColors } = analyzeImageElement(img, fileMeta);
         const timestamp = new Date();
         const dateStr = `${timestamp.toISOString().split('T')[0]}_${timestamp.toTimeString().split(' ')[0].replace(/:/g, '-')}`;
@@ -142,52 +145,17 @@ export default function App() {
 
         setCurrentAnalysis(newRecord);
 
-        // Fetch Gemini Vision Multimodal insights from backend
-        try {
-          let payloadBase64 = dataUrl;
-          let payloadMime = fileMeta?.type || 'image/jpeg';
-
-          const jpegCanvas = document.createElement('canvas');
-          jpegCanvas.width = Math.min(img.naturalWidth || 800, 1024);
-          jpegCanvas.height = Math.min(img.naturalHeight || 600, 1024);
-          const jpegCtx = jpegCanvas.getContext('2d');
-
-          if (jpegCtx) {
-            jpegCtx.fillStyle = isLight ? '#F1F5F9' : '#0F172A';
-            jpegCtx.fillRect(0, 0, jpegCanvas.width, jpegCanvas.height);
-            jpegCtx.drawImage(img, 0, 0, jpegCanvas.width, jpegCanvas.height);
-            payloadBase64 = jpegCanvas.toDataURL('image/jpeg', 0.85);
-            payloadMime = 'image/jpeg';
-          }
-
-          const res = await fetch('/api/vision/analyze', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              imageBase64: payloadBase64,
-              mimeType: payloadMime,
-            }),
-          });
-          const aiData = await res.json();
-          if (aiData?.success) {
-            newRecord.aiInsights = aiData;
-            setCurrentAnalysis({ ...newRecord });
-          }
-        } catch (aiErr) {
-          console.warn('Gemini AI endpoint fallback:', aiErr);
+        if (!initial && settings.autoSaveCaptured) {
+          setHistoryRecords((prev) => [newRecord, ...prev.filter(r => r.id !== newRecord.id)].slice(0, 20));
         }
-
-        if (settings.autoSaveCaptured) {
-          setHistoryRecords((prev) => [newRecord, ...prev.filter((r) => r.id !== newRecord.id)]);
-        }
-
-        showToast('Image Acquired', `Successfully analyzed ${metrics.width}×${metrics.height}px dataset`, 'success');
+        if (!initial) showToast('Image Acquired', `Successfully analyzed ${metrics.width}×${metrics.height}px dataset`, 'success');
       } catch (err: any) {
         console.error('Image analysis error:', err);
-        showToast('Analysis Error', 'Failed to decode image data', 'error');
+        showToast('Analysis Error', err?.message || 'Failed to decode image data', 'error');
       } finally {
+        if (requestId !== acquisitionId.current) return;
         setIsAnalyzing(false);
-        confetti({
+        if (!initial && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({
           particleCount: 40,
           spread: 60,
           origin: { y: 0.8 },
@@ -195,6 +163,8 @@ export default function App() {
         });
       }
     };
+    img.onerror = () => { if (requestId === acquisitionId.current) { setIsAnalyzing(false); showToast('Analysis Error', 'Unable to decode image.', 'error'); } };
+    img.src = dataUrl;
   };
 
   // Keyboard shortcut handler
@@ -338,7 +308,7 @@ export default function App() {
               {isAnalyzing && (
                 <MLAnalysisPanel
                   isAnalyzing={isAnalyzing}
-                  onAnalysisComplete={() => setIsAnalyzing(false)}
+                  onAnalysisComplete={() => {}}
                 />
               )}
 
@@ -350,9 +320,15 @@ export default function App() {
                   />
 
                   <ImageInformationPanel
+                    key={currentAnalysis.id}
                     data={currentAnalysis}
+                    onClassification={(classification) => {
+                      const id = currentAnalysis.id;
+                      setCurrentAnalysis(prev => prev?.id === id ? {...prev, classification} : prev);
+                      setHistoryRecords(prev => prev.map(r => r.id === id ? {...r, classification} : r));
+                    }}
                     onSaveToHistory={(rec) => {
-                      setHistoryRecords((prev) => [rec, ...prev.filter((r) => r.id !== rec.id)]);
+                      setHistoryRecords((prev) => [rec, ...prev.filter((r) => r.id !== rec.id)].slice(0, 20));
                     }}
                     onShowToast={showToast}
                   />
@@ -397,6 +373,8 @@ export default function App() {
             <HistoryPage
               historyRecords={historyRecords}
               onSelectRecord={(rec) => {
+                acquisitionId.current++;
+                setIsAnalyzing(false);
                 setCurrentAnalysis(rec);
                 setActiveTab('analysis');
               }}

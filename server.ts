@@ -54,28 +54,8 @@ app.post('/api/vision/analyze', async (req, res) => {
     }
 
     const ai = getGenAIClient();
-    if (!ai) {
-      // Fallback response if GEMINI_API_KEY is not configured yet
-      return res.json({
-        success: true,
-        isSimulated: true,
-        summary: 'VisionLens Local CV Engine analyzed this image. Add GEMINI_API_KEY for deeper multimodal neural insight.',
-        qualityScore: 88,
-        sharpnessRating: 'High',
-        lightingRating: 'Optimal',
-        contrastRating: 'Balanced',
-        suitabilityForML: 'Excellent for Object Detection and Feature Extraction',
-        detectedObjects: ['Main Subject', 'Key Visual Region', 'High-Frequency Texture', 'Distinct Foreground'],
-        recommendedPreprocessing: ['Gaussian Smoothing (3x3)', 'Normalized Color Balance', 'Standardize to 512x512 for CNN'],
-        insights: [
-          'High structural sharpness detected across main subject edges.',
-          'Color distribution shows well-distributed RGB dynamic range.',
-          'Noise levels are negligible; ideal for deep learning feature pipelines.',
-          'Aspect ratio and pixel spatial density are suited for high-accuracy vision models.'
-        ],
-      });
-    }
-
+    if (!ai) return res.status(503).json({error:'Gemini is not configured'});
+    if (!['image/jpeg','image/png','image/webp'].includes(mimeType) || typeof imageBase64 !== 'string' || imageBase64.length > 3000000) return res.status(400).json({error:'Unsupported image or size'});
     // Clean base64 string if it contains data prefix (supports jpeg, png, webp, svg+xml, etc.)
     const cleanBase64 = imageBase64.replace(/^data:image\/[^;]+;base64,/, '').trim();
 
@@ -92,7 +72,7 @@ app.post('/api/vision/analyze', async (req, res) => {
       8. Recommended computer vision preprocessing steps (array of strings).
       9. 3 to 5 key analytical insights and observations (array of strings).`;
 
-    const modelsToTry = ['gemini-2.5-flash', 'gemini-3.6-flash', 'gemini-2.5-pro'];
+    const modelsToTry = [process.env.GEMINI_MODEL || 'gemini-2.5-flash'];
     let lastError: any = null;
 
     for (const modelName of modelsToTry) {
@@ -166,35 +146,9 @@ app.post('/api/vision/analyze', async (req, res) => {
       }
     }
 
-    console.info('[Vision API] Using local CV fallback engine response');
-    return res.json({
-      success: true,
-      isSimulated: true,
-      fallbackReason: 'Gemini service temporarily busy',
-      summary: 'VisionLens Local CV Engine analyzed this dataset. (Gemini Vision fallback mode active)',
-      qualityScore: 88,
-      sharpnessRating: 'High',
-      lightingRating: 'Optimal',
-      contrastRating: 'Balanced',
-      suitabilityForML: 'Optimal for Convolutional Feature Extraction & Classification',
-      detectedObjects: ['Main Visual Subject', 'High-Frequency Edges', 'Foreground Contour', 'Background Contrast'],
-      recommendedPreprocessing: ['Gaussian Spatial Filter', 'Luminance Equalization', 'Resize to 512x512 CNN Matrix'],
-      insights: [
-        'High structural sharpness detected across main subject contours.',
-        'Color distribution shows well-balanced RGB dynamic range.',
-        'Noise floor is minimal; well-suited for convolutional neural network pipelines.'
-      ],
-    });
-  } catch (error: any) {
-    console.warn('[Vision API Error Handler]:', error?.message || String(error));
-    res.json({
-      success: true,
-      isSimulated: true,
-      summary: 'VisionLens Local Engine processed this dataset.',
-      qualityScore: 85,
-      suitabilityForML: 'Suitable for feature extraction.',
-      insights: ['Local CV metrics compiled successfully.'],
-    });
+    return res.status(503).json({error:'Gemini unavailable; no simulated results returned'});
+  } catch {
+    return res.status(500).json({error:'Vision analysis failed'});
   }
 });
 
@@ -214,7 +168,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  app.listen(PORT, '127.0.0.1', () => {
     console.log(`[VisionLens AI Server] Running on http://0.0.0.0:${PORT}`);
   });
 }

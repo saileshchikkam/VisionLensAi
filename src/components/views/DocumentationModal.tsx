@@ -74,7 +74,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ onClose 
                 <p className="text-cyan-400">├── Frame Acquisition & WebRTC Stream</p>
                 <p className="text-purple-400">├── High-Performance CV Kernel Transformations (FAST, Harris, ORB)</p>
                 <p className="text-emerald-400">├── Three.js 3D Spatial RGB Matrix</p>
-                <p className="text-amber-400">└── Express / Gemini 3.6 Multimodal AI Proxy Server (/api/vision/analyze)</p>
+                <p className="text-amber-400">└── Browser worker / Vision Transformer image classifier</p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -84,7 +84,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ onClose 
                 </div>
                 <div className="p-4 bg-slate-950/60 rounded-2xl border border-white/10 space-y-1">
                   <span className="text-slate-500">AI MULTIMODAL MODEL</span>
-                  <p className="text-slate-200 font-bold">Gemini 3.6 Flash Vision SDK</p>
+                  <p className="text-slate-200 font-bold">Quantized ViT / Transformers.js</p>
                 </div>
               </div>
             </div>
@@ -131,7 +131,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ onClose 
                   <span className="ml-2 font-bold text-slate-200">/api/vision/analyze</span>
                 </div>
                 <p className="text-slate-400 text-[11px]">
-                  Proxies image base64 payload securely to Google Gemini Multimodal Vision API, returning structured JSON metrics.
+                  Optional local development Gemini endpoint; the public browser app uses on-device classification and does not send images to this endpoint.
                 </p>
               </div>
             </div>

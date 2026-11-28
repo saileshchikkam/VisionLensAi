@@ -122,9 +122,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 transition-transform group-hover:scale-110 ${themeTokens.accentSoft}`}>
             <Sparkles className={`w-6 h-6 ${themeTokens.accentText}`} />
           </div>
-          <h3 className={`text-base font-bold mb-1.5 ${themeTokens.textPrimary}`}>Gemini Multimodal Vision</h3>
+          <h3 className={`text-base font-bold mb-1.5 ${themeTokens.textPrimary}`}>On-device AI classification</h3>
           <p className={`text-xs leading-relaxed ${themeTokens.textSecondary}`}>
-            Automated image understanding, convolutional suitability ratings, edge recommendations, and scene classification.
+            Run a real Vision Transformer locally in your browser to predict ImageNet categories and inspect model scores.
           </p>
         </GlassCard>
 
@@ -134,7 +134,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
           <h3 className={`text-base font-bold mb-1.5 ${themeTokens.textPrimary}`}>Interactive Filter Studio</h3>
           <p className={`text-xs leading-relaxed ${themeTokens.textSecondary}`}>
-            Canny edge detection, Sobel magnitude gradients, Gaussian blur kernels, binary thresholding, and channel isolation.
+            Approximate edge thresholding, Sobel magnitude gradients, Gaussian blur kernels, binary thresholding, and channel isolation.
           </p>
         </GlassCard>
       </section>

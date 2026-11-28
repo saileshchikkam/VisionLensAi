@@ -8,7 +8,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   animationSpeed: 'spring',
   cameraResolution: '1080p',
   audioFeedback: true,
-  autoSaveCaptured: true,
+  autoSaveCaptured: false,
   aiQualityMode: 'balanced',
   language: 'en',
 };
