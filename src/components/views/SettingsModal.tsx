@@ -429,7 +429,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   {/* AI Inference Mode */}
                   <div className="space-y-2">
                     <label className={`text-xs font-bold uppercase tracking-wider block ${themeTokens.textSecondary}`}>
-                      Gemini Vision Inference Engine Mode
+                      Legacy local inference preference (not used by browser classifier)
                     </label>
                     <div className="grid grid-cols-3 gap-3">
                       {[

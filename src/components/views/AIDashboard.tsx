@@ -22,7 +22,7 @@ export const AIDashboard: React.FC<AIDashboardProps> = ({ imageData }) => {
             <span>AI Executive Computer Vision Dashboard</span>
           </h2>
           <p className={`text-xs font-mono mt-0.5 ${themeTokens.textMuted}`}>
-            Real-time optical metrics, ML readiness scores, and inference telemetry
+            Measured optical metrics and educational readiness heuristics
           </p>
         </div>
 
@@ -146,30 +146,30 @@ export const AIDashboard: React.FC<AIDashboardProps> = ({ imageData }) => {
         <GlassCard padding="sm" className="space-y-2">
           <div className="flex justify-between">
             <span className={themeTokens.textMuted}>CNN FEATURE EXTRACTION</span>
-            <span className={`font-bold ${themeTokens.accentText}`}>OPTIMAL</span>
+            <span className={`font-bold ${themeTokens.accentText}`}>NOT TESTED</span>
           </div>
           <p className={`text-[11px] leading-relaxed ${themeTokens.textSecondary}`}>
-            High spatial contrast supports robust convolutional filter activation maps.
+            No trained CNN feature-extraction benchmark has been run on this image.
           </p>
         </GlassCard>
 
         <GlassCard padding="sm" className="space-y-2">
           <div className="flex justify-between">
             <span className={themeTokens.textMuted}>YOLO OBJECT DETECTION</span>
-            <span className="text-purple-500 font-bold">READY (96%)</span>
+            <span className="text-purple-500 font-bold">NOT RUN</span>
           </div>
           <p className={`text-[11px] leading-relaxed ${themeTokens.textSecondary}`}>
-            Bounding box candidates exhibit sharp edge deltas for anchor regression.
+            YOLO object detection has not been executed.
           </p>
         </GlassCard>
 
         <GlassCard padding="sm" className="space-y-2">
           <div className="flex justify-between">
             <span className={themeTokens.textMuted}>OCR TEXT RECOGNITION</span>
-            <span className="text-emerald-500 font-bold">HIGH SUITABILITY</span>
+            <span className="text-emerald-500 font-bold">NOT RUN</span>
           </div>
           <p className={`text-[11px] leading-relaxed ${themeTokens.textSecondary}`}>
-            Sufficient foreground-to-background contrast ratio for threshold binarization.
+            OCR has not been executed; contrast alone does not establish text recognition accuracy.
           </p>
         </GlassCard>
       </div>

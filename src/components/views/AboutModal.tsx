@@ -45,7 +45,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
                 Engine & Algorithmic Foundations
               </span>
               <p className="text-slate-300 leading-relaxed">
-                VisionLens AI maps OpenCV / NumPy computer vision primitives directly to high-throughput client-side Canvas and server-side Gemini 3.6 Multimodal models.
+                VisionLens AI maps OpenCV / NumPy computer vision primitives directly to high-throughput client-side Canvas and optional on-device image classification.
               </p>
             </div>
 
@@ -69,7 +69,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
                 Multimodal Neural Pipeline
               </span>
               <p className="text-slate-300 leading-relaxed">
-                Integrated server-side Gemini Vision API evaluates spatial quality, convolutional feature density, object classification, and preprocessing suggestions.
+                Local pixel metrics are measured in Canvas. Optional Vision Transformer classification predicts ImageNet classes. Educational CV demonstrations are not trained-model benchmarks.
               </p>
             </div>
           </div>

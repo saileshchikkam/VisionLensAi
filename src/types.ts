@@ -114,6 +114,9 @@ export interface AIInsightsData {
   isSimulated?: boolean;
 }
 
+export interface VisionPrediction { label: string; score: number }
+export interface ImageClassification { model: string; predictions: VisionPrediction[] }
+
 export interface ImageAnalysisData {
   id: string;
   title: string;
@@ -124,6 +127,7 @@ export interface ImageAnalysisData {
   histogram: RGBHistogramData[];
   dominantColors: DominantColor[];
   aiInsights?: AIInsightsData;
+  classification?: ImageClassification;
   selectedFilter: CVFilterType;
   isFavorite?: boolean;
   tags?: string[];

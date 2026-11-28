@@ -36,11 +36,11 @@ export function exportToCSV(data: ImageAnalysisData) {
     ['Sharpness Laplacian', data.metrics.sharpnessScore, ''],
     ['Noise Floor', data.metrics.noiseEstimation, '%'],
     ['Shannon Entropy', data.metrics.entropy, 'bits/pixel'],
-    ['Summary', `"${data.aiInsights?.summary || 'N/A'}"`, ''],
-    ['ML Suitability', `"${data.aiInsights?.suitabilityForML || 'N/A'}"`, ''],
+    ['Summary', `"${data.classification?.predictions.map(x => x.label).join('; ') || 'Classification not run'}"`, ''],
+    ['ML Suitability', `"${'Not independently assessed'}"`, ''],
   ];
 
-  const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+  const cell = (value: unknown) => { let s = String(value ?? ''); if (/^[=+@\-\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; const csvContent = [headers, ...rows].map(r => r.map(cell).join(',')).join('\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -70,14 +70,14 @@ Contrast StdDev: ${data.metrics.contrast}
 Sharpness Laplacian: ${data.metrics.sharpnessScore}
 Shannon Entropy: ${data.metrics.entropy} bits/pixel
 
-2. GEMINI MULTIMODAL AI INSIGHTS
+2. IMAGE CLASSIFICATION (ON-DEVICE)
 ----------------------------------------------------
-Summary: ${data.aiInsights?.summary || 'Dataset parsed by VisionLens Engine.'}
-CNN ML Suitability: ${data.aiInsights?.suitabilityForML || 'Optimal for feature extraction.'}
-Detected Objects: ${data.aiInsights?.detectedObjects?.join(', ') || 'N/A'}
+Summary: ${data.classification?.predictions.map(x => x.label).join('; ') || 'Classification not run'}
+CNN ML Suitability: ${'Not independently assessed'}
+Detected Objects: ${'Object detection not run'}
 
 Key Analytical Insights:
-${data.aiInsights?.insights?.map((i) => ` - ${i}`).join('\n') || ' - High spatial resolution detected.'}
+${data.classification?.predictions.map(x => ` - ${x.label}: ${(x.score*100).toFixed(2)}%`).join('\n') || ' - No classification results.'}
 
 Report compiled by VisionLens AI Kernel v2.4
 ====================================================`;
@@ -125,16 +125,16 @@ export function exportToPDF(data: ImageAnalysisData) {
   // Section 2: AI Insights
   doc.setFontSize(13);
   doc.setFont('helvetica', 'bold');
-  doc.text('2. Multimodal AI Analysis & ML Readiness', 14, 95);
+  doc.text('2. Image classification & limitations', 14, 95);
 
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
 
-  const summaryLines = doc.splitTextToSize(`Summary: ${data.aiInsights?.summary || 'Standard visual dataset analyzed.'}`, 180);
+  const summaryLines = doc.splitTextToSize(`Summary: ${data.classification?.predictions.map(x=>x.label).join('; ') || 'Classification not run'}`, 180);
   doc.text(summaryLines, 14, 103);
 
   let yPos = 103 + summaryLines.length * 6;
-  const mlLines = doc.splitTextToSize(`ML CNN Suitability: ${data.aiInsights?.suitabilityForML || 'Well-suited for feature extraction.'}`, 180);
+  const mlLines = doc.splitTextToSize(`ML CNN Suitability: ${'Not independently assessed'}`, 180);
   doc.text(mlLines, 14, yPos);
 
   yPos += mlLines.length * 6 + 6;
@@ -143,7 +143,7 @@ export function exportToPDF(data: ImageAnalysisData) {
   yPos += 6;
 
   doc.setFont('helvetica', 'normal');
-  const insights = data.aiInsights?.insights || ['High structural sharpness detected.', 'Dynamic range balanced.'];
+  const insights = data.classification?.predictions.map(x=>x.label + ': ' + (x.score*100).toFixed(2) + '%') || ['No model classification has been run.'];
   insights.forEach((insight) => {
     const lines = doc.splitTextToSize(`• ${insight}`, 175);
     doc.text(lines, 18, yPos);

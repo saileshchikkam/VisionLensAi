@@ -36,14 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [showNotifications, setShowNotifications] = useState(false);
   const [systemOnline, setSystemOnline] = useState(true);
 
-  useEffect(() => {
-    fetch('/api/system/status')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.status === 'online') setSystemOnline(true);
-      })
-      .catch(() => setSystemOnline(true));
-  }, []);
+  // Core CV is available locally; no server readiness is assumed.
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -172,21 +165,21 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className={`text-xs font-bold tracking-wide flex items-center gap-1.5 ${themeTokens.textPrimary}`}>
                   <Sparkles className={`w-3.5 h-3.5 ${themeTokens.accentText}`} /> System Activity
                 </span>
-                <span className={`text-[10px] font-mono ${themeTokens.accentText}`}>Live Logs</span>
+                <span className={`text-[10px] font-mono ${themeTokens.accentText}`}>Status</span>
               </div>
               <div className="mt-3 space-y-2.5 text-xs">
                 <div className={`p-2.5 rounded-xl border flex items-start space-x-2 ${themeTokens.accentSoft}`}>
                   <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${themeTokens.accentText}`} />
                   <div>
-                    <p className={`font-semibold ${themeTokens.textPrimary}`}>Gemini Vision AI Engine Ready</p>
-                    <p className={`text-[11px] ${themeTokens.textSecondary}`}>Server-side multimodal model calibrated for feature extraction.</p>
+                    <p className={`font-semibold ${themeTokens.textPrimary}`}>Local CV tools available</p>
+                    <p className={`text-[11px] ${themeTokens.textSecondary}`}>Run classification explicitly from AI Insights.</p>
                   </div>
                 </div>
                 <div className={`p-2.5 rounded-xl border flex items-start space-x-2 ${isLight ? 'bg-slate-100 border-slate-200' : 'bg-white/5 border-white/5'}`}>
                   <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
                   <div>
-                    <p className={`font-semibold ${themeTokens.textPrimary}`}>Camera Permission Active</p>
-                    <p className={`text-[11px] ${themeTokens.textSecondary}`}>Webcam stream is running with 1080p frame buffer.</p>
+                    <p className={`font-semibold ${themeTokens.textPrimary}`}>Camera permission on request</p>
+                    <p className={`text-[11px] ${themeTokens.textSecondary}`}>Open the camera view to request access.</p>
                   </div>
                 </div>
               </div>

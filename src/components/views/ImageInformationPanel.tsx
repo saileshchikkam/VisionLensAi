@@ -19,23 +19,26 @@ import {
   FileText, 
   CheckCircle2
 } from 'lucide-react';
-import { ImageAnalysisData, CVFilterType } from '../../types';
+import { ImageAnalysisData, CVFilterType, ImageClassification } from '../../types';
 import { applyCVFilterToCanvas } from '../../utils/imageProcessing';
 import { soundEngine } from '../../utils/audio';
 import { useTheme } from '../../context/ThemeContext';
 import { GlassCard } from '../ui/GlassCard';
 import { Button } from '../ui/Button';
+import { VisionClassifier } from './VisionClassifier';
 
 import { exportToPDF, exportToCSV, exportToJSON } from '../../utils/exportUtils';
 
 interface ImageInformationPanelProps {
   data: ImageAnalysisData;
+  onClassification: (result: ImageClassification) => void;
   onSaveToHistory: (record: ImageAnalysisData) => void;
   onShowToast: (title: string, message: string, type: 'success' | 'info' | 'warning' | 'error') => void;
 }
 
 export const ImageInformationPanel: React.FC<ImageInformationPanelProps> = ({
   data,
+  onClassification,
   onSaveToHistory,
   onShowToast,
 }) => {
@@ -51,14 +54,15 @@ export const ImageInformationPanel: React.FC<ImageInformationPanelProps> = ({
   useEffect(() => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.src = data.dataUrl;
     img.onload = () => {
       imageObjRef.current = img;
       if (canvasRef.current) {
         applyCVFilterToCanvas(img, canvasRef.current, selectedFilter);
       }
     };
-  }, [data.dataUrl, selectedFilter]);
+    img.src = data.dataUrl;
+    return () => { img.onload = null; };
+  }, [data.dataUrl, selectedFilter, activeTab]);
 
   const handleFilterChange = (filter: CVFilterType) => {
     soundEngine.playClick();
@@ -68,9 +72,9 @@ export const ImageInformationPanel: React.FC<ImageInformationPanelProps> = ({
     }
   };
 
-  const copyHex = (hex: string) => {
+  const copyHex = async (hex: string) => {
     soundEngine.playClick();
-    navigator.clipboard.writeText(hex);
+    try { await navigator.clipboard.writeText(hex); } catch { onShowToast('Copy unavailable', 'Clipboard permission denied.', 'warning'); return; }
     setCopiedColor(hex);
     onShowToast('Hex Copied', `Color code ${hex} copied to clipboard`, 'success');
     setTimeout(() => setCopiedColor(null), 2000);
@@ -82,7 +86,7 @@ export const ImageInformationPanel: React.FC<ImageInformationPanelProps> = ({
       ...data,
       selectedFilter,
     });
-    onShowToast('Saved to Gallery', `Image saved to CapturedImages/${data.savedPath}`, 'success');
+    onShowToast('Saved to Gallery', `Saved in browser history: ${data.savedPath}`, 'success');
   };
 
   const handleDownloadFilteredImage = () => {
@@ -101,7 +105,7 @@ export const ImageInformationPanel: React.FC<ImageInformationPanelProps> = ({
 
   const filtersList: { id: CVFilterType; label: string }[] = [
     { id: 'normal', label: 'Original' },
-    { id: 'canny', label: 'Canny Edges' },
+    { id: 'canny', label: 'Edge threshold (approx.)' },
     { id: 'sobel', label: 'Sobel Gradient' },
     { id: 'gaussian', label: 'Gaussian Blur' },
     { id: 'grayscale', label: 'Grayscale' },
@@ -136,9 +140,9 @@ export const ImageInformationPanel: React.FC<ImageInformationPanelProps> = ({
             <Save className={`w-4 h-4 ${themeTokens.accentText}`} />
           </div>
           <div>
-            <span className={`text-xs font-bold block ${themeTokens.textPrimary}`}>Auto-Save Path</span>
+            <span className={`text-xs font-bold block ${themeTokens.textPrimary}`}>Local history record</span>
             <span className={`text-[11px] font-mono ${themeTokens.accentText}`}>
-              CapturedImages/{data.savedPath}
+              {data.savedPath}
             </span>
           </div>
         </div>
@@ -159,7 +163,7 @@ export const ImageInformationPanel: React.FC<ImageInformationPanelProps> = ({
           <GlassCard padding="lg" className="flex flex-wrap items-center justify-between gap-6">
             <div className="space-y-1">
               <span className={`text-xs font-mono font-bold uppercase tracking-wider ${themeTokens.accentText}`}>
-                Overall Image Quality Index
+                Heuristic Image Quality Index
               </span>
               <h3 className={`text-3xl font-extrabold ${themeTokens.textPrimary}`}>
                 Score: {data.metrics.qualityScore} <span className={`text-sm font-normal ${themeTokens.textMuted}`}>/ 100</span>
@@ -326,61 +330,7 @@ export const ImageInformationPanel: React.FC<ImageInformationPanelProps> = ({
         </GlassCard>
       )}
 
-      {/* Tab 4: AI Insights Panel */}
-      {activeTab === 'ai' && (
-        <GlassCard padding="lg" className="space-y-6">
-          <div className={`flex items-center space-x-3 pb-4 border-b ${isLight ? 'border-black/10' : 'border-white/10'}`}>
-            <div className={`p-2.5 rounded-2xl ${themeTokens.accentSoft}`}>
-              <Sparkles className={`w-5 h-5 ${themeTokens.accentText}`} />
-            </div>
-            <div>
-              <h3 className={`text-base font-bold ${themeTokens.textPrimary}`}>Gemini Multimodal Neural Vision Analysis</h3>
-              <p className={`text-xs ${themeTokens.textMuted}`}>Server-Side Multimodal Model Evaluation</p>
-            </div>
-          </div>
-
-          <div className="space-y-4 text-xs">
-            {/* Summary */}
-            <GlassCard padding="sm">
-              <span className={`text-[10px] font-mono font-bold uppercase block mb-1 ${themeTokens.accentText}`}>
-                Visual Content Summary
-              </span>
-              <p className={`leading-relaxed font-medium ${themeTokens.textPrimary}`}>
-                {data.aiInsights?.summary || 'High resolution visual dataset parsed.'}
-              </p>
-            </GlassCard>
-
-            {/* ML Suitability */}
-            <GlassCard padding="sm">
-              <span className={`text-[10px] font-mono font-bold uppercase block mb-1 ${themeTokens.accentText}`}>
-                Convolutional / CNN Model Suitability
-              </span>
-              <p className={`leading-relaxed font-medium ${themeTokens.textPrimary}`}>
-                {data.aiInsights?.suitabilityForML || 'Well-suited for feature extraction and object classification.'}
-              </p>
-            </GlassCard>
-
-            {/* Key Analytical Insights */}
-            <GlassCard padding="sm" className="space-y-2">
-              <span className="text-[10px] font-mono font-bold uppercase text-emerald-500 block">
-                Key Analytical Insights
-              </span>
-              <div className="space-y-1.5">
-                {(data.aiInsights?.insights || [
-                  'High structural sharpness detected across main subject edges.',
-                  'Color distribution shows well-distributed RGB dynamic range.',
-                  'Aspect ratio and pixel spatial density are suited for high-accuracy vision models.'
-                ]).map((insight, i) => (
-                  <div key={i} className={`flex items-start space-x-2 ${themeTokens.textSecondary}`}>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                    <span>{insight}</span>
-                  </div>
-                ))}
-              </div>
-            </GlassCard>
-          </div>
-        </GlassCard>
-      )}
+      {activeTab === 'ai' && <VisionClassifier data={data} onResult={onClassification} />}
     </div>
   );
 };

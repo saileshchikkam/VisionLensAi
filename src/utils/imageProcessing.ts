@@ -13,7 +13,7 @@ export function formatBytes(bytes: number, decimals = 2): string {
 // Convert RGB to Hex string
 export function rgbToHex(r: number, g: number, b: number): string {
   return '#' + [r, g, b].map(x => {
-    const hex = Math.round(x).toString(16);
+    const hex = Math.max(0, Math.min(255, Math.round(x))).toString(16);
     return hex.length === 1 ? '0' + hex : hex;
   }).join('').toUpperCase();
 }
@@ -90,7 +90,7 @@ export function analyzeImageElement(
   // Compute Sharpness using Laplacian Variance approximation
   let laplacianSum = 0;
   let laplacianSumSq = 0;
-  const lapCount = (width - 2) * (height - 2);
+  let lapCount = 0;
 
   if (width >= 3 && height >= 3) {
     for (let y = 1; y < height - 1; y += 2) { // sample stride for speed on large images
@@ -103,14 +103,15 @@ export function analyzeImageElement(
           luminanceArr[idx + 1] + 
           luminanceArr[idx + width] - 
           4 * luminanceArr[idx];
+        lapCount++;
         laplacianSum += val;
         laplacianSumSq += val * val;
       }
     }
   }
 
-  const lapMean = laplacianSum / (lapCount / 4);
-  const lapVariance = Math.max(0, (laplacianSumSq / (lapCount / 4)) - (lapMean * lapMean));
+  const lapMean = laplacianSum / Math.max(1, lapCount);
+  const lapVariance = Math.max(0, (laplacianSumSq / Math.max(1, lapCount)) - (lapMean * lapMean));
   const sharpnessScore = Math.min(100, Math.round(Math.sqrt(lapVariance) * 1.8));
 
   // Shannon Entropy
@@ -175,7 +176,7 @@ export function analyzeImageElement(
   // Build 256-step Histogram data
   const histogram: RGBHistogramData[] = [];
   // Sample every 4th bin for chart performance (64 points)
-  for (let i = 0; i < 256; i += 4) {
+  for (let i = 0; i < 256; i++) {
     histogram.push({
       intensity: i,
       red: rBin[i],
@@ -189,9 +190,9 @@ export function analyzeImageElement(
   const colorBuckets: { [key: string]: { r: number; g: number; b: number; count: number } } = {};
   const step = Math.max(1, Math.floor(pixelCount / 8000)); // Sample ~8000 pixels
   for (let i = 0; i < data.length; i += step * 4) {
-    const r = Math.round(data[i] / 32) * 32;
-    const g = Math.round(data[i + 1] / 32) * 32;
-    const b = Math.round(data[i + 2] / 32) * 32;
+    const r = Math.min(255, Math.round(data[i] / 32) * 32);
+    const g = Math.min(255, Math.round(data[i + 1] / 32) * 32);
+    const b = Math.min(255, Math.round(data[i + 2] / 32) * 32);
     const key = `${r},${g},${b}`;
     if (!colorBuckets[key]) {
       colorBuckets[key] = { r, g, b, count: 0 };
@@ -203,7 +204,7 @@ export function analyzeImageElement(
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
 
-  const totalSampled = sortedBuckets.reduce((sum, item) => sum + item.count, 0) || 1;
+  const totalSampled = Object.values(colorBuckets).reduce((sum, item) => sum + item.count, 0) || 1;
   const dominantColors: DominantColor[] = sortedBuckets.map(b => ({
     hex: rgbToHex(b.r, b.g, b.b),
     rgb: [b.r, b.g, b.b],

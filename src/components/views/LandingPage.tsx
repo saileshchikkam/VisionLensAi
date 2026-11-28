@@ -122,7 +122,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 transition-transform group-hover:scale-110 ${themeTokens.accentSoft}`}>
             <Sparkles className={`w-6 h-6 ${themeTokens.accentText}`} />
           </div>
-          <h3 className={`text-base font-bold mb-1.5 ${themeTokens.textPrimary}`}>Gemini Multimodal Vision</h3>
+          <h3 className={`text-base font-bold mb-1.5 ${themeTokens.textPrimary}`}>On-device AI classification</h3>
           <p className={`text-xs leading-relaxed ${themeTokens.textSecondary}`}>
             Automated image understanding, convolutional suitability ratings, edge recommendations, and scene classification.
           </p>
