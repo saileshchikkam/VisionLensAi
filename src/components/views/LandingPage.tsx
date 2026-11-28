@@ -124,7 +124,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
           <h3 className={`text-base font-bold mb-1.5 ${themeTokens.textPrimary}`}>On-device AI classification</h3>
           <p className={`text-xs leading-relaxed ${themeTokens.textSecondary}`}>
-            Automated image understanding, convolutional suitability ratings, edge recommendations, and scene classification.
+            Run a real Vision Transformer locally in your browser to predict ImageNet categories and inspect model scores.
           </p>
         </GlassCard>
 
@@ -134,7 +134,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
           <h3 className={`text-base font-bold mb-1.5 ${themeTokens.textPrimary}`}>Interactive Filter Studio</h3>
           <p className={`text-xs leading-relaxed ${themeTokens.textSecondary}`}>
-            Canny edge detection, Sobel magnitude gradients, Gaussian blur kernels, binary thresholding, and channel isolation.
+            Approximate edge thresholding, Sobel magnitude gradients, Gaussian blur kernels, binary thresholding, and channel isolation.
           </p>
         </GlassCard>
       </section>
