@@ -1,14 +1,72 @@
-# VisionLens AI
-Browser-based computer vision laboratory. Existing React/Vite interface, camera, upload, filters, RGB histogram, inspector, comparison, history, 3D color cube and educational CNN visualizer are preserved.
+<h1 align="center">VisionLens AI</h1>
+<p align="center"><strong>Computer vision, made inspectable.</strong><br>Interactive image analysis and real on-device neural classification.</p>
+<p align="center"><a href="https://vision-lens-ai.vercel.app/"><img alt="Launch VisionLens" src="https://img.shields.io/badge/Live_demo-Open_VisionLens-087e95?style=for-the-badge&logo=vercel"></a></p>
+<p align="center"><a href="#architecture">Architecture</a> · <a href="#quick-start">Quick start</a> · <a href="#verification">Verification</a></p>
 
-## Real AI
-Open **CV Workbench → AI Insights → Run real AI classification**. Quantized Xenova/vit-base-patch16-224 runs in a browser worker using Transformers.js 3.8.1, no API key. First use downloads ONNX weights/runtime from Hugging Face and jsDelivr; images remain on the device. ImageNet class probabilities are not object detection, OCR, validated model accuracy or a suitability guarantee. Core metrics use Canvas and heuristic quality/noise scores. CNN maps and advanced CV approximations are educational demonstrations. History is stored in browser localStorage if manually saved or opted into auto-save; new default is off. Clear history to remove stored images. Existing users may retain their prior preference.
+## What it does
 
-## Development
-`bun install --frozen-lockfile` then `bun run dev` (Express local server). `bun run build:web` builds the static app, `bun run lint` checks TypeScript. The original Gemini endpoint remains for local development only; configure your own GEMINI_API_KEY and optional GEMINI_MODEL if needed. It returns explicit errors rather than simulated AI. Public Vercel site uses browser inference and no Gemini key. Gemini provider quotas/billing are separate.
+VisionLens combines deterministic pixel measurements with optional trained-model inference in one React workbench. It deliberately distinguishes measured statistics, educational visualizations, and AI predictions.
+
+| Capability | Implementation |
+|---|---|
+| Image acquisition | Upload or camera capture |
+| Core metrics | Canvas statistics, RGB histogram, dominant colors, heuristic quality/noise |
+| CV workbench | Filters, comparisons, inspector, 3D color cube |
+| Neural classification | Quantized Vision Transformer, ImageNet class scores |
+| Learning tools | Educational CNN maps and approximate advanced CV filters |
+| Reports | PDF, CSV, JSON; optional browser history |
+
+## Architecture
+
+```mermaid
+flowchart TD
+ A[Upload or camera] --> B[Image decode]
+ B --> C[Canvas metrics and filters]
+ B --> D[Optional ViT worker]
+ C --> E[CV workbench]
+ D --> E
+ E --> F[Report export]
+ E --> G[Opt-in local history]
+```
+
+**Stack:** React, TypeScript, Vite, Canvas, Recharts, Three.js, Transformers.js 3.8.1. Model: [Xenova/vit-base-patch16-224](https://huggingface.co/Xenova/vit-base-patch16-224), quantized WASM in a worker. First use downloads model/runtime; images stay on the device for this classifier. No cloud API key is required.
+
+## Quick start
+
+```sh
+git clone https://github.com/saileshchikkam/VisionLensAi.git
+cd VisionLensAi
+bun install --frozen-lockfile
+bun run dev
+```
+
+Open the local address printed by the server. Upload an image, inspect Core Metrics, then select **AI Insights → Run real AI classification**. The original local Express Gemini endpoint is optional: set your own server-side `GEMINI_API_KEY` and optional `GEMINI_MODEL`. It returns explicit errors rather than simulated AI.
+
+## Project structure
+
+| Path | Responsibility |
+|---|---|
+| `src/App.tsx` | Acquisition and workspace state |
+| `src/utils/imageProcessing.ts` | Pixel-level CV computations |
+| `src/components/views/VisionClassifier.tsx` | Classifier interaction |
+| `public/vision-worker.mjs` | Real model inference |
+| `src/utils/exportUtils.ts` | Report export |
+| `tests/` | Browser and real-model tests |
+| `server.ts` | Optional local development API |
+
+## Verification
+
+```sh
+bun run lint
+bun run build:web
+```
+
+CI checks locked dependencies, TypeScript, Vite production build, desktop/mobile Chromium flows and a real classifier smoke test. See the [final release CI](https://github.com/saileshchikkam/VisionLensAi/actions/runs/46176863974) and [merged PR](https://github.com/saileshchikkam/VisionLensAi/pull/1). In the original successful cat-image inference test, the highest class was Egyptian cat (90.15% model score); this is a single-image prediction, not model accuracy.
 
 ## Deployment
-Existing Vercel project, Vite preset, dist output, no paid GPU or backend required. Production branch main. Browser model download speed and memory depend on device/network.
 
-## Tests
-CI uses locked dependencies, TypeScript, Vite build, Chromium desktop/mobile UI tests and an actual browser model smoke test. Camera hardware and local Gemini calls require separate testing. Model weights are subject to upstream licenses.
+Vercel serves `dist` using the Vite preset; production branch `main`. No paid GPU/backend required for the public browser classifier.
+
+## Limitations and privacy
+
+ImageNet classes are not object detections, OCR results or validated accuracy estimates. CNN visualization and some advanced CV operations are educational approximations. Webcam hardware and live Gemini calls are not independently verified. Device/network performance affects model startup. New users have history auto-save off; previous preferences may persist. Clear history to remove saved images. Upstream model terms apply.
